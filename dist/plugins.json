@@ -19,7 +19,7 @@
   {
     "packageName": "com.vn.skystream.nguonc",
     "name": "NguonC",
-    "version": 2,
+    "version": 3,
     "baseUrl": "https://phim.nguonc.com",
     "description": "nguonc plugin for vn-skystream",
     "authors": [
