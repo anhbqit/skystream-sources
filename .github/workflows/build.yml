@@ -1,1 +1,40 @@
+name: Build SkyStream Repo
 
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'plugins/**'
+      - '.github/workflows/build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install SkyStream CLI
+        run: npm install -g skystream-cli
+
+      - name: Validate and Deploy Plugins
+        run: |
+          skystream validate
+          skystream deploy --url "https://githubusercontent.com{{ github.repository }}/main"
+
+      - name: Commit built artifacts
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@github.com"
+          git add .
+          git diff --staged --quiet || git commit -m "Build plugins and update repo.json [skip ci]"
+          git push
