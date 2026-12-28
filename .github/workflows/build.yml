@@ -51,8 +51,8 @@ jobs:
               m.language = "vi";
               fs.writeFileSync(file, JSON.stringify(m, null, 2));
             };
-            update("kkphim/manifest.json", "KKPhim", "https://phimapi.com");
-            update("nguonc/manifest.json", "NguonC", "https://nguonc.com");
+            update("kkphim/plugin.json", "KKPhim", "https://phimapi.com");
+            update("nguonc/plugin.json", "NguonC", "https://nguonc.com");
           '
 
           skystream validate
