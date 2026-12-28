@@ -1,10 +1,9 @@
 {
-  "name": "SkyStream Source",
+  "name": "VN SkyStream",
   "id": "com.vn.skystream",
   "description": "KKPhim and NguonC plugins for SkyStream",
   "manifestVersion": 1,
-  "plugins": [],
   "pluginLists": [
-    "https://githubusercontent.com{{ github.repository }}/main/dist/plugins.json"
+    "https://raw.githubusercontent.com/anhbqit/skystream-sources/main/dist/plugins.json"
   ]
 }
