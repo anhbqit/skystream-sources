@@ -4,7 +4,9 @@ on:
   push:
     branches: [ main ]
     paths:
-      - 'plugins/**'
+      - 'kkphim/**'
+      - 'nguonc/**'
+      - 'repo.json'
       - '.github/workflows/build.yml'
   workflow_dispatch:
 
@@ -29,7 +31,7 @@ jobs:
       - name: Validate and Deploy Plugins
         run: |
           skystream validate
-          skystream deploy --url "https://githubusercontent.com{{ github.repository }}/main"
+          skystream deploy -u "https://githubusercontent.com{{ github.repository }}/main"
 
       - name: Commit built artifacts
         run: |
