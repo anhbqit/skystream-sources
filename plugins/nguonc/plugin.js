@@ -86,11 +86,16 @@
     }
 
     async function loadStreams(url, cb) {
-        // NguonC serves Cloudflare-protected streamc.xyz embeds (no direct m3u8,
-        // no matching extractor). Pass the embed through as the only available link.
+        // NguonC resolves every episode to a DRM-sealed streamc.xyz embed: the HLS
+        // playlist is AES-GCM encrypted and decrypted only by their in-browser
+        // player, and the server rejects external clients (wrong_origin /
+        // player_update_required). No direct m3u8 exists, so playback is not
+        // possible from this source. Fail clearly instead of handing the player an
+        // unplayable HTML page.
         cb({
-            success: true,
-            data: [new StreamResult({ url: url, source: "NguonC", quality: "Auto" })]
+            success: false,
+            errorCode: "NO_PLAYABLE_STREAM",
+            message: "NguonC episodes are DRM-encrypted streamc.xyz embeds with no direct stream; playback is unavailable from this source. Use KKPhim for playback."
         });
     }
 
