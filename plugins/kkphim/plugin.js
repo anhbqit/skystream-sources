@@ -7,9 +7,12 @@
     }
 
     async function getJson(url) {
-        const res = await fetch(url);
-        if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
-        return res.json();
+        // SkyStream runtime has no browser fetch(); http_get resolves to {status, body(string)}
+        const res = await http_get(url, {});
+        const status = res.status || res.statusCode || 0;
+        if (status < 200 || status >= 300) throw new Error(`HTTP ${status} for ${url}`);
+        const body = res.body;
+        return typeof body === 'string' ? JSON.parse(body) : body;
     }
 
     function mapItem(base, item, type) {
