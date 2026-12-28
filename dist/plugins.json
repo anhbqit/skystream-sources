@@ -2,9 +2,9 @@
   {
     "packageName": "com.vn.skystream.kkphim",
     "name": "KKPhim",
-    "version": 1,
+    "version": 2,
     "baseUrl": "https://phimapi.com",
-    "description": "kkphim plugin (Sky Gen 2)",
+    "description": "KKPhim Vietnamese Movies & Series API",
     "authors": [
       "Custom"
     ],
@@ -19,11 +19,11 @@
   {
     "packageName": "com.vn.skystream.nguonc",
     "name": "NguonC",
-    "version": 1,
+    "version": 2,
     "baseUrl": "https://phim.nguonc.com",
-    "description": "nguonc plugin for vn-skystream",
+    "description": "NguonC Vietnamese Movies & Series API",
     "authors": [
-      "Developer"
+      "Custom"
     ],
     "languages": [
       "vi"
