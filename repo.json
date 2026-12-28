@@ -1,0 +1,7 @@
+{
+  "name": "SkyStream Source",
+  "id": "com.vn.skystream",
+  "description": "KKPhim and NguonC plugins for SkyStream",
+  "manifestVersion": 1,
+  "plugins": []
+}
