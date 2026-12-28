@@ -4,8 +4,7 @@ on:
   push:
     branches: [ main ]
     paths:
-      - 'kkphim/**'
-      - 'nguonc/**'
+      - '**/plugin.js'
       - '.github/workflows/build.yml'
   workflow_dispatch:
 
@@ -35,8 +34,13 @@ jobs:
           cd vn-skystream
           skystream add "nguonc"
 
-          cp "$GITHUB_WORKSPACE/kkphim/plugin.js" kkphim/plugin.js
-          cp "$GITHUB_WORKSPACE/nguonc/plugin.js" nguonc/plugin.js
+          if [ -f "$GITHUB_WORKSPACE/kkphim/plugin.js" ]; then
+            cp "$GITHUB_WORKSPACE/kkphim/plugin.js" kkphim/plugin.js
+            cp "$GITHUB_WORKSPACE/nguonc/plugin.js" nguonc/plugin.js
+          else
+            cp "$GITHUB_WORKSPACE/plugins/kkphim/plugin.js" kkphim/plugin.js
+            cp "$GITHUB_WORKSPACE/plugins/nguonc/plugin.js" nguonc/plugin.js
+          fi
 
           node -e '
             const fs = require("fs");
