@@ -15,7 +15,7 @@
       "Others"
     ],
     "language": "vi",
-    "url": "https://githubusercontent.com{{ github.repository }}/main/dist/dist/com.vn.skystream.kkphim.sky"
+    "url": "https://github.com/anhbqit/skystream-sources/blob/main/dist/com.vn.skystream.kkphim.sky"
   },
   {
     "packageName": "com.vn.skystream.nguonc",
@@ -33,6 +33,6 @@
       "Others"
     ],
     "language": "vi",
-    "url": "https://githubusercontent.com{{ github.repository }}/main/dist/dist/com.vn.skystream.nguonc.sky"
+    "url": "https://github.com/anhbqit/skystream-sources/blob/main/dist/com.vn.skystream.nguonc.sky"
   }
 ]
