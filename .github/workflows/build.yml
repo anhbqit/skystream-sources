@@ -48,15 +48,15 @@ jobs:
               const m = JSON.parse(fs.readFileSync(file, "utf8"));
               m.name = name;
               m.baseUrl = baseUrl;
-              m.language = "vi";
+              m.languages = ["vi"];
               fs.writeFileSync(file, JSON.stringify(m, null, 2));
             };
             update("kkphim/plugin.json", "KKPhim", "https://phimapi.com");
-            update("nguonc/plugin.json", "NguonC", "https://nguonc.com");
+            update("nguonc/plugin.json", "NguonC", "https://phim.nguonc.com");
           '
 
           skystream validate
-          skystream deploy -u "https://githubusercontent.com{{ github.repository }}/main/dist"
+          skystream deploy -u "https://raw.githubusercontent.com/${{ github.repository }}/main"
 
           rm -rf "$GITHUB_WORKSPACE/dist"
           cp -r dist "$GITHUB_WORKSPACE/dist"

@@ -1,6 +1,6 @@
 {
   "name": "VN SkyStream",
-  "id": "com.vn.skystream",
+  "packageName": "com.vn.skystream",
   "description": "KKPhim and NguonC plugins for SkyStream",
   "manifestVersion": 1,
   "pluginLists": [

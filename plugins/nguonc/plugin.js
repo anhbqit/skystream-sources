@@ -1,72 +1,98 @@
-const BASE_URL = "https://nguonc.com";
-
-export async function getHome() {
-  const [latestRes, seriesRes, moviesRes] = await Promise.all([
-    fetch(`${BASE_URL}/api/films/phim-moi-cap-nhat?page=1`),
-    fetch(`${BASE_URL}/api/films/danh-sach/phim-bo?page=1`),
-    fetch(`${BASE_URL}/api/films/danh-sach/phim-le?page=1`)
-  ]);
-
-  const latest = await latestRes.json();
-  const series = await seriesRes.json();
-  const movies = await moviesRes.json();
-
-  const mapItem = (item) => ({
-    title: item.name,
-    url: `${BASE_URL}/api/film/${item.slug}`,
-    posterUrl: item.poster_url || item.thumb_url || ""
-  });
-
-  return {
-    "Phim Mới Cập Nhật": (latest.items || []).map(mapItem),
-    "Phim Bộ": (series.items || []).map(mapItem),
-    "Phim Lẻ": (movies.items || []).map(mapItem)
-  };
-}
-
-export async function search(query) {
-  const res = await fetch(`${BASE_URL}/api/films/search?keyword=${encodeURIComponent(query)}`);
-  const json = await res.json();
-
-  return (json.items || []).map((item) => ({
-    title: item.name,
-    url: `${BASE_URL}/api/film/${item.slug}`,
-    posterUrl: item.poster_url || item.thumb_url || ""
-  }));
-}
-
-export async function load(url) {
-  const res = await fetch(url);
-  const json = await res.json();
-  const movie = json.movie || {};
-  const episodes = [];
-
-  (movie.episodes || []).forEach((server) => {
-    (server.items || []).forEach((ep) => {
-      const targetUrl = ep.m3u8 || ep.embed;
-      if (targetUrl) {
-        episodes.push({
-          name: `${server.server_name} - Tập ${ep.name}`,
-          url: targetUrl
-        });
-      }
-    });
-  });
-
-  return {
-    title: movie.name || "Unknown",
-    description: (movie.description || "").replace(/<[^>]*>?/gm, ""),
-    posterUrl: movie.poster_url || movie.thumb_url || "",
-    episodes
-  };
-}
-
-export async function loadStreams(streamUrl) {
-  return [
-    {
-      name: "NguonC Stream",
-      url: streamUrl,
-      quality: "Auto"
+(function() {
+    async function getJson(url) {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
+        return res.json();
     }
-  ];
-}
+
+    function mapItem(base, item, type) {
+        return new MultimediaItem({
+            title: item.name,
+            url: `${base}/api/film/${item.slug}`,
+            posterUrl: item.poster_url || item.thumb_url || "",
+            type: type || (item.total_episodes > 1 ? "series" : "movie")
+        });
+    }
+
+    async function getHome(cb) {
+        try {
+            const base = manifest.baseUrl;
+            const [latest, series, movies] = await Promise.all([
+                getJson(`${base}/api/films/phim-moi-cap-nhat?page=1`),
+                getJson(`${base}/api/films/danh-sach/phim-bo?page=1`),
+                getJson(`${base}/api/films/danh-sach/phim-le?page=1`)
+            ]);
+
+            cb({
+                success: true,
+                data: {
+                    "Phim Mới Cập Nhật": (latest.items || []).map((i) => mapItem(base, i)),
+                    "Phim Bộ": (series.items || []).map((i) => mapItem(base, i, "series")),
+                    "Phim Lẻ": (movies.items || []).map((i) => mapItem(base, i, "movie"))
+                }
+            });
+        } catch (e) {
+            cb({ success: false, errorCode: "PARSE_ERROR", message: String((e && e.stack) || e) });
+        }
+    }
+
+    async function search(query, cb) {
+        try {
+            const base = manifest.baseUrl;
+            const json = await getJson(`${base}/api/films/search?keyword=${encodeURIComponent(query)}`);
+            cb({ success: true, data: (json.items || []).map((i) => mapItem(base, i)) });
+        } catch (e) {
+            cb({ success: false, errorCode: "SEARCH_ERROR", message: String((e && e.stack) || e) });
+        }
+    }
+
+    async function load(url, cb) {
+        try {
+            const json = await getJson(url);
+            const movie = json.movie || {};
+            const episodes = [];
+
+            (movie.episodes || []).forEach((server) => {
+                (server.items || []).forEach((ep) => {
+                    const target = ep.m3u8 || ep.embed;
+                    if (target) {
+                        episodes.push(new Episode({
+                            name: `${server.server_name} - Tập ${ep.name}`,
+                            url: target,
+                            season: 1,
+                            episode: episodes.length + 1
+                        }));
+                    }
+                });
+            });
+
+            cb({
+                success: true,
+                data: new MultimediaItem({
+                    title: movie.name || "Unknown",
+                    url: url,
+                    posterUrl: movie.poster_url || movie.thumb_url || "",
+                    type: (movie.total_episodes || 0) > 1 ? "series" : "movie",
+                    description: (movie.description || "").replace(/<[^>]*>?/gm, ""),
+                    episodes: episodes
+                })
+            });
+        } catch (e) {
+            cb({ success: false, errorCode: "LOAD_ERROR", message: String((e && e.stack) || e) });
+        }
+    }
+
+    async function loadStreams(url, cb) {
+        // NguonC serves Cloudflare-protected streamc.xyz embeds (no direct m3u8,
+        // no matching extractor). Pass the embed through as the only available link.
+        cb({
+            success: true,
+            data: [new StreamResult({ url: url, source: "NguonC", quality: "Auto" })]
+        });
+    }
+
+    globalThis.getHome = getHome;
+    globalThis.search = search;
+    globalThis.load = load;
+    globalThis.loadStreams = loadStreams;
+})();

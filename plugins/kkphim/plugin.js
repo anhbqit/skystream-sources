@@ -1,78 +1,104 @@
-const BASE_URL = "https://phimapi.com";
-const IMG_CDN = "https://phimimg.com";
+(function() {
+    const IMG_CDN = "https://phimimg.com";
 
-function fixImg(url) {
-  if (!url) return "";
-  return url.startsWith("http") ? url : `${IMG_CDN}${url.replace(/^\/+/, "")}`;
-}
-
-export async function getHome() {
-  const [latestRes, seriesRes, moviesRes] = await Promise.all([
-    fetch(`${BASE_URL}/danh-sach/phim-moi-cap-nhat?page=1`),
-    fetch(`${BASE_URL}/v1/api/danh-sach/phim-bo?limit=20`),
-    fetch(`${BASE_URL}/v1/api/danh-sach/phim-le?limit=20`)
-  ]);
-
-  const latest = await latestRes.json();
-  const series = await seriesRes.json();
-  const movies = await moviesRes.json();
-
-  const mapItem = (item) => ({
-    title: item.name,
-    url: `${BASE_URL}/phim/${item.slug}`,
-    posterUrl: fixImg(item.poster_url || item.thumb_url)
-  });
-
-  return {
-    "Phim Mới Cập Nhật": (latest.items || []).map(mapItem),
-    "Phim Bộ": (series?.data?.items || []).map(mapItem),
-    "Phim Lẻ": (movies?.data?.items || []).map(mapItem)
-  };
-}
-
-export async function search(query) {
-  const res = await fetch(`${BASE_URL}/v1/api/tim-kiem?keyword=${encodeURIComponent(query)}&limit=30`);
-  const json = await res.json();
-  const items = json?.data?.items || [];
-
-  return items.map((item) => ({
-    title: item.name,
-    url: `${BASE_URL}/phim/${item.slug}`,
-    posterUrl: fixImg(item.poster_url || item.thumb_url)
-  }));
-}
-
-export async function load(url) {
-  const res = await fetch(url);
-  const json = await res.json();
-  const movie = json.movie || {};
-  const episodes = [];
-
-  (json.episodes || []).forEach((server) => {
-    (server.server_data || []).forEach((ep) => {
-      if (ep.link_m3u8) {
-        episodes.push({
-          name: `${server.server_name} - ${ep.name}`,
-          url: ep.link_m3u8
-        });
-      }
-    });
-  });
-
-  return {
-    title: movie.name || "Unknown",
-    description: (movie.content || "").replace(/<[^>]*>?/gm, ""),
-    posterUrl: fixImg(movie.poster_url || movie.thumb_url),
-    episodes
-  };
-}
-
-export async function loadStreams(streamUrl) {
-  return [
-    {
-      name: "KKPhim HLS",
-      url: streamUrl,
-      quality: "Auto"
+    function fixImg(url) {
+        if (!url) return "";
+        return url.startsWith("http") ? url : `${IMG_CDN}/${url.replace(/^\/+/, "")}`;
     }
-  ];
-}
+
+    async function getJson(url) {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
+        return res.json();
+    }
+
+    function mapItem(base, item, type) {
+        return new MultimediaItem({
+            title: item.name,
+            url: `${base}/phim/${item.slug}`,
+            posterUrl: fixImg(item.poster_url || item.thumb_url),
+            type: type || (item.tmdb && item.tmdb.type === "series" ? "series" : "movie")
+        });
+    }
+
+    async function getHome(cb) {
+        try {
+            const base = manifest.baseUrl;
+            const [latest, series, movies] = await Promise.all([
+                getJson(`${base}/danh-sach/phim-moi-cap-nhat?page=1`),
+                getJson(`${base}/v1/api/danh-sach/phim-bo?limit=20`),
+                getJson(`${base}/v1/api/danh-sach/phim-le?limit=20`)
+            ]);
+
+            cb({
+                success: true,
+                data: {
+                    "Phim Mới Cập Nhật": (latest.items || []).map((i) => mapItem(base, i)),
+                    "Phim Bộ": ((series.data || {}).items || []).map((i) => mapItem(base, i, "series")),
+                    "Phim Lẻ": ((movies.data || {}).items || []).map((i) => mapItem(base, i, "movie"))
+                }
+            });
+        } catch (e) {
+            cb({ success: false, errorCode: "PARSE_ERROR", message: String((e && e.stack) || e) });
+        }
+    }
+
+    async function search(query, cb) {
+        try {
+            const base = manifest.baseUrl;
+            const json = await getJson(`${base}/v1/api/tim-kiem?keyword=${encodeURIComponent(query)}&limit=30`);
+            const items = (json.data || {}).items || [];
+            cb({ success: true, data: items.map((i) => mapItem(base, i)) });
+        } catch (e) {
+            cb({ success: false, errorCode: "SEARCH_ERROR", message: String((e && e.stack) || e) });
+        }
+    }
+
+    async function load(url, cb) {
+        try {
+            const json = await getJson(url);
+            const movie = json.movie || {};
+            const episodes = [];
+
+            (json.episodes || []).forEach((server) => {
+                (server.server_data || []).forEach((ep) => {
+                    if (ep.link_m3u8) {
+                        episodes.push(new Episode({
+                            name: `${server.server_name} - ${ep.name}`,
+                            url: ep.link_m3u8,
+                            season: 1,
+                            episode: episodes.length + 1
+                        }));
+                    }
+                });
+            });
+
+            cb({
+                success: true,
+                data: new MultimediaItem({
+                    title: movie.name || "Unknown",
+                    url: url,
+                    posterUrl: fixImg(movie.poster_url || movie.thumb_url),
+                    type: episodes.length > 1 ? "series" : "movie",
+                    description: (movie.content || "").replace(/<[^>]*>?/gm, ""),
+                    episodes: episodes
+                })
+            });
+        } catch (e) {
+            cb({ success: false, errorCode: "LOAD_ERROR", message: String((e && e.stack) || e) });
+        }
+    }
+
+    async function loadStreams(url, cb) {
+        // url is already a direct HLS master link produced by load()
+        cb({
+            success: true,
+            data: [new StreamResult({ url: url, source: "KKPhim", quality: "Auto" })]
+        });
+    }
+
+    globalThis.getHome = getHome;
+    globalThis.search = search;
+    globalThis.load = load;
+    globalThis.loadStreams = loadStreams;
+})();

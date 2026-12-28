@@ -4,35 +4,33 @@
     "name": "KKPhim",
     "version": 1,
     "baseUrl": "https://phimapi.com",
-    "description": "kkphim plugin (Sky Gen 2)",
+    "description": "KKPhim Vietnamese Movies & Series API",
     "authors": [
       "Custom"
     ],
     "languages": [
-      "en"
+      "vi"
     ],
     "categories": [
       "Others"
     ],
-    "language": "vi",
-    "url": "https://github.com/anhbqit/skystream-sources/blob/main/dist/com.vn.skystream.kkphim.sky"
+    "url": "https://raw.githubusercontent.com/anhbqit/skystream-sources/main/dist/com.vn.skystream.kkphim.sky"
   },
   {
     "packageName": "com.vn.skystream.nguonc",
     "name": "NguonC",
     "version": 1,
-    "baseUrl": "https://nguonc.com",
-    "description": "nguonc plugin for vn-skystream",
+    "baseUrl": "https://phim.nguonc.com",
+    "description": "NguonC Vietnamese Movies & Series API",
     "authors": [
-      "Developer"
+      "Custom"
     ],
     "languages": [
-      "en"
+      "vi"
     ],
     "categories": [
       "Others"
     ],
-    "language": "vi",
-    "url": "https://github.com/anhbqit/skystream-sources/blob/main/dist/com.vn.skystream.nguonc.sky"
+    "url": "https://raw.githubusercontent.com/anhbqit/skystream-sources/main/dist/com.vn.skystream.nguonc.sky"
   }
 ]
