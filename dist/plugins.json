@@ -1,1 +1,38 @@
-[]
+[
+  {
+    "packageName": "com.vn.skystream.kkphim",
+    "name": "KKPhim",
+    "version": 1,
+    "baseUrl": "https://phimapi.com",
+    "description": "kkphim plugin (Sky Gen 2)",
+    "authors": [
+      "Custom"
+    ],
+    "languages": [
+      "en"
+    ],
+    "categories": [
+      "Others"
+    ],
+    "language": "vi",
+    "url": "https://githubusercontent.com{{ github.repository }}/main/dist/dist/com.vn.skystream.kkphim.sky"
+  },
+  {
+    "packageName": "com.vn.skystream.nguonc",
+    "name": "NguonC",
+    "version": 1,
+    "baseUrl": "https://nguonc.com",
+    "description": "nguonc plugin for vn-skystream",
+    "authors": [
+      "Developer"
+    ],
+    "languages": [
+      "en"
+    ],
+    "categories": [
+      "Others"
+    ],
+    "language": "vi",
+    "url": "https://githubusercontent.com{{ github.repository }}/main/dist/dist/com.vn.skystream.nguonc.sky"
+  }
+]
