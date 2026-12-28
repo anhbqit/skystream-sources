@@ -6,7 +6,6 @@ on:
     paths:
       - 'kkphim/**'
       - 'nguonc/**'
-      - 'repo.json'
       - '.github/workflows/build.yml'
   workflow_dispatch:
 
@@ -28,15 +27,40 @@ jobs:
       - name: Install SkyStream CLI
         run: npm install -g skystream-cli
 
-      - name: Validate and Deploy Plugins
+      - name: Scaffold, Validate, and Deploy
         run: |
+          mkdir -p /tmp/build
+          cd /tmp/build
+          skystream init "vn-skystream" --package-name "com.vn.skystream" --plugin-name "kkphim" --author "Custom"
+          cd vn-skystream
+          skystream add "nguonc"
+
+          cp "$GITHUB_WORKSPACE/kkphim/plugin.js" kkphim/plugin.js
+          cp "$GITHUB_WORKSPACE/nguonc/plugin.js" nguonc/plugin.js
+
+          node -e '
+            const fs = require("fs");
+            const update = (file, name, baseUrl) => {
+              const m = JSON.parse(fs.readFileSync(file, "utf8"));
+              m.name = name;
+              m.baseUrl = baseUrl;
+              m.language = "vi";
+              fs.writeFileSync(file, JSON.stringify(m, null, 2));
+            };
+            update("kkphim/manifest.json", "KKPhim", "https://phimapi.com");
+            update("nguonc/manifest.json", "NguonC", "https://nguonc.com");
+          '
+
           skystream validate
-          skystream deploy -u "https://githubusercontent.com{{ github.repository }}/main"
+          skystream deploy -u "https://githubusercontent.com{{ github.repository }}/main/dist"
+
+          rm -rf "$GITHUB_WORKSPACE/dist"
+          cp -r dist "$GITHUB_WORKSPACE/dist"
 
       - name: Commit built artifacts
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@github.com"
-          git add .
-          git diff --staged --quiet || git commit -m "Build plugins and update repo.json [skip ci]"
+          git add dist
+          git diff --staged --quiet || git commit -m "Build plugins in dist/ [skip ci]"
           git push
